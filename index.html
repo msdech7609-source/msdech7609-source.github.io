@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ko" class="theme-light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A6T630FS-SAW2 일체형 모터 도달거리 테스트 보고서</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+KR:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html.theme-light {
+      --bg: #F7F8FA; --surface: #FFFFFF; --surface-hover: #F0F2F5;
+      --border: rgba(0,0,0,0.07);
+      --text: #0f172a; --text-secondary: #64748b;
+      --accent: #1d4ed8; --accent-secondary: #7c3aed;
+      --positive: #059669; --negative: #e11d48; --warning: #d97706;
+    }
+    body {
+      font-family: 'Noto Sans KR', 'Inter', -apple-system, sans-serif;
+      background: var(--bg); color: var(--text);
+      line-height: 1.6; -webkit-font-smoothing: antialiased;
+      letter-spacing: -0.01em;
+    }
+    h1, h2, h3, h4 { color: var(--text); letter-spacing: -0.03em; line-height: 1.15; }
+    p { color: var(--text); }
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 32px; }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #1d3a6e 0%, #1e4db7 50%, #1a56c4 100%);
+      padding: 80px 0 64px; position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 70% 50%, rgba(255,255,255,0.07) 0%, transparent 65%);
+    }
+    .hero-content { position: relative; z-index: 1; }
+    .hero-badge {
+      display: inline-block; background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.25); color: #fff;
+      font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 6px 14px; border-radius: 20px; margin-bottom: 20px;
+    }
+    .hero h1 { color: #fff; font-size: 2.6rem; font-weight: 800; margin-bottom: 12px; }
+    .hero-sub { color: rgba(255,255,255,0.75); font-size: 1.05rem; margin-bottom: 36px; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 24px; margin-bottom: 40px; }
+    .hero-meta-item { display: flex; align-items: center; gap: 8px; }
+    .hero-meta-item .label { color: rgba(255,255,255,0.55); font-size: 0.78rem; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
+    .hero-meta-item .value { color: #fff; font-size: 0.92rem; font-weight: 600; }
+
+    /* KPI Hero Strip */
+    .hero-kpi-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 0;
+    }
+    .hero-kpi-card {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 12px; padding: 20px 22px;
+    }
+    .hero-kpi-card.positive { background: rgba(16,185,129,0.2); border-color: rgba(16,185,129,0.4); }
+    .hero-kpi-tag { font-size: 0.7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.6); margin-bottom: 10px; }
+    .hero-kpi-val { font-size: 2.2rem; font-weight: 800; letter-spacing: -.04em; color: #fff; line-height: 1; }
+    .hero-kpi-val.green { color: #34d399; }
+    .hero-kpi-val.muted { color: rgba(255,255,255,.65); }
+    .hero-kpi-desc { font-size: .8rem; color: rgba(255,255,255,.6); margin-top: 6px; }
+
+    /* Sections */
+    .section { padding: 64px 0; }
+    .section + .section { border-top: 1px solid var(--border); }
+    .section-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+    .section-title { font-size: 1.8rem; font-weight: 700; margin-bottom: 8px; }
+    .section-desc { color: var(--text-secondary); font-size: 1rem; margin-bottom: 40px; max-width: 720px; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 28px; }
+    .overview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .overview-item { display: flex; flex-direction: column; gap: 4px; padding: 20px 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+    .overview-item .ov-label { font-size: 0.78rem; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; }
+    .overview-item .ov-value { font-size: 1.05rem; font-weight: 600; color: var(--text); }
+
+    .test-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .test-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .test-card-header { padding: 20px 24px 16px; border-bottom: 1px solid var(--border); }
+    .test-card-header .test-type { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+    .test-a .test-type { color: var(--accent); }
+    .test-b .test-type { color: var(--text-secondary); }
+    .test-card-header h4 { font-size: 1.15rem; font-weight: 600; }
+    .test-card-body { padding: 20px 24px; }
+    .test-stat-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .test-stat-row:last-child { border-bottom: none; }
+    .test-stat-row .stat-label { font-size: 0.85rem; color: var(--text-secondary); }
+    .test-stat-row .stat-value { font-size: 1.05rem; font-weight: 700; color: var(--text); }
+    .test-a .stat-value.highlight { color: var(--accent); }
+
+    .comp-table { width: 100%; border-collapse: collapse; border-radius: 10px; overflow: hidden; }
+    .comp-table th { padding: 14px 20px; text-align: left; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); background: var(--surface); border-bottom: 2px solid var(--border); }
+    .comp-table td { padding: 16px 20px; font-size: 0.95rem; border-bottom: 1px solid var(--border); color: var(--text); }
+    .comp-table tr:last-child td { border-bottom: none; background: rgba(29,78,216,0.05); font-weight: 600; }
+    .comp-table .positive { color: var(--positive); font-weight: 700; }
+
+    .chart-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 32px; height: 380px; }
+
+    .conclusion-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+    .conclusion-item { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; }
+    .conclusion-item .ci-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+    .ci-blue { background: rgba(29,78,216,0.1); }
+    .ci-green { background: rgba(5,150,105,0.1); }
+    .ci-orange { background: rgba(217,119,6,0.1); }
+    .conclusion-item h4 { font-size: 1rem; font-weight: 700; margin-bottom: 8px; }
+    .conclusion-item p { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.65; }
+
+    .improvement-bar { margin: 32px 0; }
+    .ib-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .ib-title { font-size: 0.85rem; font-weight: 600; }
+    .ib-pct { font-size: 1.1rem; font-weight: 800; color: var(--positive); }
+    .ib-track { height: 10px; background: var(--surface-hover); border-radius: 99px; overflow: hidden; }
+    .ib-fill { height: 100%; border-radius: 99px; transition: width 1.4s cubic-bezier(0.34,1.56,0.64,1); }
+    .ib-fill.blue { background: linear-gradient(90deg,#1d4ed8,#3b82f6); }
+    .ib-fill.gray { background: #94a3b8; }
+
+    .location-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 28px 32px; display: flex; align-items: flex-start; gap: 20px; }
+    .location-icon { flex-shrink: 0; width: 44px; height: 44px; border-radius: 10px; background: rgba(29,78,216,0.1); display: flex; align-items: center; justify-content: center; }
+    .location-text h4 { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; }
+    .location-text p { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6; }
+
+    .footer { padding: 40px 0; border-top: 1px solid var(--border); }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+    .footer-brand { font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); }
+    .footer-date { font-size: 0.8rem; color: var(--text-secondary); }
+
+    .photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
+    .photo-item { border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: var(--surface); }
+    .photo-item img { width: 100%; display: block; object-fit: contain; background: var(--surface-hover); }
+    .photo-item .photo-cap { padding: 10px 14px; font-size: 0.78rem; color: var(--text-secondary); font-style: italic; border-top: 1px solid var(--border); }
+    .photo-single-wrap { margin-top: 24px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: var(--surface); }
+    .photo-single-wrap img { width: 100%; display: block; max-height: 400px; object-fit: contain; background: var(--surface-hover); }
+    .photo-single-wrap .photo-cap { padding: 10px 14px; font-size: 0.78rem; color: var(--text-secondary); font-style: italic; border-top: 1px solid var(--border); }
+
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+    .animate { animation: fadeInUp 0.6s ease-out both; }
+    .animate.delay-1 { animation-delay: 0.1s; }
+    .animate.delay-2 { animation-delay: 0.2s; }
+    .animate.delay-3 { animation-delay: 0.3s; }
+    .animate.delay-4 { animation-delay: 0.4s; }
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 1.8rem; }
+      .hero { padding: 56px 0 48px; }
+      .test-grid { grid-template-columns: 1fr; }
+      .hero-kpi-grid { grid-template-columns: 1fr 1fr; }
+      .container { padding: 0 20px; }
+    }
+    @media print { body { background: white !important; color: black !important; } }
+  </style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="container hero-content">
+    <div class="hero-badge animate">Test Report &middot; 2026.04.22</div>
+    <h1 class="animate delay-1">A6T630FS-SAW2<br>일체형 모터 도달거리 테스트</h1>
+    <p class="hero-sub animate delay-2">가이드베인 장착 여부에 따른 팬모터 바람 도달 거리 비교 분석</p>
+    <div class="hero-meta animate delay-3">
+      <div class="hero-meta-item">
+        <span class="label">작성 부서</span>
+        <span class="value">YUSINKOREA LTD. &nbsp;목인수 부장</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="label">테스트 모델</span>
+        <span class="value">A6T630FS-SAW2 (일체형 팬모터)</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="label">측정 장비</span>
+        <span class="value">ALNOR RVA501 풍속계</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="label">설치 높이</span>
+        <span class="value">약 2.0 M</span>
+      </div>
+    </div>
+
+    <div class="hero-kpi-grid animate delay-4">
+      <div class="hero-kpi-card">
+        <div class="hero-kpi-tag">가이드베인 장착 &mdash; 도달 거리</div>
+        <div class="hero-kpi-val">28~31 M</div>
+        <div class="hero-kpi-desc">28 M 지점 측정 풍속 0.60 m/s</div>
+      </div>
+      <div class="hero-kpi-card">
+        <div class="hero-kpi-tag">가이드베인 미장착 &mdash; 도달 거리</div>
+        <div class="hero-kpi-val muted">22~25 M</div>
+        <div class="hero-kpi-desc">22 M 지점 측정 풍속 0.52 m/s</div>
+      </div>
+      <div class="hero-kpi-card positive">
+        <div class="hero-kpi-tag">도달 거리 향상</div>
+        <div class="hero-kpi-val green">+26%</div>
+        <div class="hero-kpi-desc">평균 약 6~7 M 추가 도달</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- SECTION 1: 테스트 개요 -->
+<section class="section">
+  <div class="container">
+    <p class="section-label reveal">1. 테스트 개요</p>
+    <h2 class="section-title reveal">테스트 개요</h2>
+    <p class="section-desc reveal" style="max-width:none; white-space:nowrap;">A6T630FS-SAW2 일체형 팬모터를 대상으로 가이드베인 장착 여부에 따른 기류 도달 거리를 비교 측정하였습니다.</p>
+    <div class="overview-grid reveal">
+      <div class="overview-item"><span class="ov-label">테스트 모델</span><span class="ov-value">A6T630FS-SAW2 (일체형 팬모터)</span></div>
+      <div class="overview-item"><span class="ov-label">작성 부서</span><span class="ov-value">YUSINKOREA LTD. &nbsp;목인수 부장</span></div>
+      <div class="overview-item"><span class="ov-label">설치 높이</span><span class="ov-value">약 2.0 M</span></div>
+      <div class="overview-item"><span class="ov-label">풍속 측정 장비</span><span class="ov-value">ALNOR RVA501 풍속계</span></div>
+      <div class="overview-item"><span class="ov-label">테스트 조건</span><span class="ov-value">① 가이드베인 장착<br>② 가이드베인 미장착 (일반)</span></div>
+      <div class="overview-item"><span class="ov-label">테스트 일자</span><span class="ov-value">2026년 04월 22일</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 2: 테스트 장소 -->
+<section class="section">
+  <div class="container">
+    <p class="section-label reveal">2. 테스트 장소</p>
+    <h2 class="section-title reveal">테스트 장소</h2>
+    <p class="section-desc reveal" style="max-width:none; white-space:nowrap;">테스트는 실내 물류 창고에서 진행하였습니다. 충분한 길이의 직선 공간을 확보하여 바람의 도달 거리를 정확하게 측정하였습니다.</p>
+    <div class="location-card reveal">
+      <div class="location-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      </div>
+      <div class="location-text">
+        <h4>실내 물류 창고</h4>
+        <p>직선 거리 확보가 가능한 실내 물류 창고에서 테스트를 진행하였습니다. 모터 설치 높이는 지면으로부터 약 2.0 M이며, 바람 도달 지점을 정확히 측정할 수 있는 환경에서 수행하였습니다.</p>
+      </div>
+    </div>
+    <div class="photo-single-wrap reveal">
+      <img src="테스트장소.jpg" alt="테스트 장소 — 실내 물류 창고">
+      <div class="photo-cap">[사진 1] 테스트 장소 &mdash; 실내 물류 창고</div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 3: 테스트 A — 가이드베인 장착 -->
+<section class="section">
+  <div class="container">
+    <p class="section-label reveal">3. 테스트 A</p>
+    <h2 class="section-title reveal">가이드베인 장착 모터</h2>
+    <p class="section-desc reveal">모터 A6T630FS-SAW2에 가이드베인을 장착하여 기류를 집중시킨 후 도달 거리를 측정하였습니다. 풍속계는 모터로부터 28 M 지점에 설치하여 도달 풍속을 측정하였습니다.</p>
+    <div class="photo-grid reveal">
+      <div class="photo-item">
+        <img src="가이드01.jpg" alt="가이드베인 장착 모터 설치 상태">
+        <div class="photo-cap">[사진 2] 가이드베인 장착 모터 설치 상태</div>
+      </div>
+      <div class="photo-item">
+        <img src="가이드02.jpg" alt="측정 풍속 0.60 m/s (28M 지점)">
+        <div class="photo-cap">[사진 3] 측정 풍속 0.60 m/s (28 M 지점)</div>
+      </div>
+    </div>
+    <div class="card reveal" style="margin-top:24px;">
+      <table class="comp-table">
+        <thead><tr><th>구분</th><th>측정 풍속 / 측정 위치</th><th>도달 거리</th></tr></thead>
+        <tbody>
+          <tr><td>가이드베인 장착</td><td><strong>0.60 m/s</strong> &nbsp;/&nbsp; 28 M 지점</td><td><strong class="positive">28 ~ 31 M</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 4: 테스트 B — 가이드베인 미장착 (일반) -->
+<section class="section">
+  <div class="container">
+    <p class="section-label reveal">4. 테스트 B</p>
+    <h2 class="section-title reveal">가이드베인 미장착 (일반) 모터</h2>
+    <p class="section-desc reveal">동일한 모터 A6T630FS-SAW2에 가이드베인을 장착하지 않은 일반 상태로 도달 거리를 측정하였습니다. 풍속계는 모터로부터 22 M 지점에 설치하여 도달 풍속을 측정하였습니다.</p>
+    <div class="photo-grid reveal">
+      <div class="photo-item">
+        <img src="일반01.jpg" alt="일반 모터 설치 상태 (가이드베인 미장착)">
+        <div class="photo-cap">[사진 4] 일반 모터 설치 상태 (가이드베인 미장착)</div>
+      </div>
+      <div class="photo-item">
+        <img src="일반02.jpg" alt="측정 풍속 0.52 m/s (22M 지점)">
+        <div class="photo-cap">[사진 5] 측정 풍속 0.52 m/s (22 M 지점)</div>
+      </div>
+    </div>
+    <div class="card reveal" style="margin-top:24px;">
+      <table class="comp-table">
+        <thead><tr><th>구분</th><th>측정 풍속 / 측정 위치</th><th>도달 거리</th></tr></thead>
+        <tbody>
+          <tr><td>가이드베인 미장착 (일반)</td><td><strong>0.52 m/s</strong> &nbsp;/&nbsp; 22 M 지점</td><td><strong>22 ~ 25 M</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 5: 비교 분석 -->
+<section class="section">
+  <div class="container">
+    <p class="section-label reveal">5. 비교 분석</p>
+    <h2 class="section-title reveal">비교 분석</h2>
+    <p class="section-desc reveal">두 테스트 조건의 측정 결과를 정량적으로 비교 분석하였습니다.</p>
+
+    <div class="improvement-bar reveal">
+      <div class="ib-label"><span class="ib-title">가이드베인 장착 (28~31 M)</span><span class="ib-pct">+26%</span></div>
+      <div class="ib-track"><div class="ib-fill blue" id="bar-a" style="width:0%"></div></div>
+    </div>
+    <div class="improvement-bar reveal">
+      <div class="ib-label"><span class="ib-title">가이드베인 미장착 &mdash; 일반 (22~25 M)</span><span style="font-size:1.1rem;font-weight:800;color:var(--text-secondary)">기준</span></div>
+      <div class="ib-track"><div class="ib-fill gray" id="bar-b" style="width:0%"></div></div>
+    </div>
+
+    <div class="card reveal" style="margin-top:8px;">
+      <table class="comp-table">
+        <thead>
+          <tr><th>구분</th><th>측정 풍속</th><th>측정 위치</th><th>도달 거리</th><th>향상률</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>가이드베인 장착</td><td>0.60 m/s</td><td>28 M 지점</td><td><strong class="positive">28 ~ 31 M</strong></td><td><strong class="positive">+26%</strong></td></tr>
+          <tr><td>가이드베인 미장착 (일반)</td><td>0.52 m/s</td><td>22 M 지점</td><td>22 ~ 25 M</td><td>기준</td></tr>
+          <tr><td>차이 (가이드베인 효과)</td><td>+0.08 m/s</td><td>+6 M</td><td>+6 ~ 7 M</td><td class="positive">약 26%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="test-grid reveal" style="margin-top:24px;">
+      <div class="test-card test-a">
+        <div class="test-card-header"><div class="test-type">Test A</div><h4>가이드베인 장착</h4></div>
+        <div class="test-card-body">
+          <div class="test-stat-row"><span class="stat-label">측정 풍속</span><span class="stat-value">0.60 m/s</span></div>
+          <div class="test-stat-row"><span class="stat-label">측정 위치</span><span class="stat-value highlight">28 M 지점</span></div>
+          <div class="test-stat-row"><span class="stat-label">도달 거리</span><span class="stat-value highlight">28 ~ 31 M</span></div>
+          <div class="test-stat-row"><span class="stat-label">향상률</span><span class="stat-value highlight">+26%</span></div>
+        </div>
+      </div>
+      <div class="test-card test-b">
+        <div class="test-card-header"><div class="test-type">Test B</div><h4>가이드베인 미장착 (일반)</h4></div>
+        <div class="test-card-body">
+          <div class="test-stat-row"><span class="stat-label">측정 풍속</span><span class="stat-value">0.52 m/s</span></div>
+          <div class="test-stat-row"><span class="stat-label">측정 위치</span><span class="stat-value">22 M 지점</span></div>
+          <div class="test-stat-row"><span class="stat-label">도달 거리</span><span class="stat-value">22 ~ 25 M</span></div>
+          <div class="test-stat-row"><span class="stat-label">향상률</span><span class="stat-value">기준</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-wrap reveal" style="margin-top:40px;">
+      <canvas id="reachChart"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 6: 결론 및 고찰 -->
+<section class="section">
+  <div class="container">
+    <p class="section-label reveal">6. 결론 및 고찰</p>
+    <h2 class="section-title reveal">결론 및 고찰</h2>
+    <p class="section-desc reveal" style="max-width:none; white-space:nowrap;">본 테스트를 통해 가이드베인 장착 여부에 따른 A6T630FS-SAW2 팬모터의 도달 거리 차이가 명확하게 확인되었습니다.</p>
+    <div class="conclusion-grid reveal">
+      <div class="conclusion-item">
+        <div class="ci-icon ci-blue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+        <h4>가이드베인 장착 결과</h4>
+        <p>28 M 지점에서 0.60 m/s의 풍속이 측정되었으며, 도달 거리는 28~31 M로 확인되었습니다.</p>
+      </div>
+      <div class="conclusion-item">
+        <div class="ci-icon ci-green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+        <h4>도달 거리 향상</h4>
+        <p>가이드베인 장착 시 도달 거리가 평균 약 6~7 M 향상되었으며, 일반 모터 대비 약 26% 개선된 수치입니다.</p>
+      </div>
+      <div class="conclusion-item">
+        <div class="ci-icon ci-orange"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+        <h4>기류 집중 효과 검증</h4>
+        <p>미장착 모터(0.52 m/s)보다 장착 모터(0.60 m/s)의 풍속이 더 먼 지점에서도 높게 측정되어, 가이드베인의 기류 집중 효과가 명확히 입증되었습니다.</p>
+      </div>
+    </div>
+
+    <div class="card reveal" style="margin-top:32px;">
+      <h4 style="margin-bottom:12px; color:var(--positive);">권장 사항</h4>
+      <p style="font-size:0.95rem; color:var(--text-secondary); line-height:1.75;">
+        A6T630FS-SAW2 팬모터에 가이드베인을 장착할 경우 도달 거리가 약 26% 향상되므로, <strong style="color:var(--text);">넓은 공간의 환기·냉난방 적용 시 가이드베인 장착을 적극 권장합니다.</strong><br>
+        가이드베인 장착 모델의 유효 도달 거리는 <strong style="color:var(--accent);">28~31 M</strong>이며, 미장착 시에는 <strong style="color:var(--text);">22~25 M</strong>로 제한됩니다.<br>
+        장거리 기류 공급이 요구되는 물류 창고, 공장, 대형 홀 등의 환경에서는 가이드베인 장착 사양을 선택하여 운영 효율을 극대화할 것을 권장합니다.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <span class="footer-brand">YUSINKOREA LTD. &nbsp;|&nbsp; 품질관리팀</span>
+      <span class="footer-date">A6T630FS-SAW2 도달거리 테스트 보고서 &nbsp;&middot;&nbsp; 2026.04.22</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => obs.observe(el));
+
+  // Progress bars
+  setTimeout(() => {
+    document.getElementById('bar-a').style.width = '100%';
+    document.getElementById('bar-b').style.width = '79.4%';
+  }, 400);
+
+  // Chart
+  new Chart(document.getElementById('reachChart').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: ['가이드베인 장착', '가이드베인 미장착 (일반)'],
+      datasets: [
+        { label: '최소 도달 거리 (M)', data: [28, 22], backgroundColor: ['rgba(29,78,216,0.7)','rgba(148,163,184,0.6)'], borderRadius: 6, borderSkipped: false },
+        { label: '최대 도달 거리 (M)', data: [31, 25], backgroundColor: ['rgba(29,78,216,0.25)','rgba(148,163,184,0.25)'], borderRadius: 6, borderSkipped: false }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'top', labels: { font: { family: "'Noto Sans KR',sans-serif", size: 13 }, color: '#0f172a' } },
+        title: { display: true, text: '도달 거리 비교 (최소~최대, M)', font: { family: "'Noto Sans KR',sans-serif", size: 14, weight: '600' }, color: '#0f172a', padding: { bottom: 20 } }
+      },
+      scales: {
+        y: {
+          beginAtZero: false, min: 18,
+          ticks: { font: { family: "'Noto Sans KR',sans-serif" }, color: '#64748b', callback: v => v + ' M' },
+          grid: { color: 'rgba(0,0,0,0.05)' }
+        },
+        x: {
+          ticks: { font: { family: "'Noto Sans KR',sans-serif", size: 13 }, color: '#0f172a' },
+          grid: { display: false }
+        }
+      }
+    }
+  });
+</script>
+</body>
+</html>
